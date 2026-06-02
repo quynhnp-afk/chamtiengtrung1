@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chấm Điểm Phát Âm Tiếng Anh - Chủ Đề Môi Trường</title>
+    <title>App Học Phát Âm Tiếng Trung - Quản Lý Từ Vựng</title>
     <style>
         :root {
-            --primary-color: #2e7d32;
-            --secondary-color: #4caf50;
-            --bg-color: #f1f8e9;
+            --primary-color: #de2910;
+            --secondary-color: #ffde00;
+            --bg-color: #fef9f8;
             --card-bg: #ffffff;
-            --text-color: #333333;
+            --text-color: #2c3e50;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
             padding: 20px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
             min-height: 100vh;
         }
@@ -28,202 +28,237 @@
         .container {
             background-color: var(--card-bg);
             padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(222, 41, 16, 0.08);
             width: 100%;
             max-width: 600px;
             text-align: center;
+            box-sizing: border-box;
+            margin-bottom: 20px;
         }
 
         h1 {
             color: var(--primary-color);
-            margin-bottom: 5px;
+            margin: 0 0 5px 0;
             font-size: 24px;
         }
 
         p.subtitle {
-            color: #666;
-            margin-bottom: 25px;
+            color: #7f8c8d;
+            margin: 0 0 25px 0;
             font-size: 14px;
         }
 
         .vocab-box {
-            background-color: #f9f9f9;
-            padding: 20px;
-            border-radius: 12px;
-            border: 2px solid #e0e0e0;
+            background-color: #fffaf9;
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid #fadbd8;
             margin-bottom: 20px;
+            position: relative;
         }
 
         .word-target {
-            font-size: 32px;
+            font-size: 46px;
             font-weight: bold;
-            color: var(--primary-color);
+            color: #2c3e50;
             margin: 0;
-            letter-spacing: 1px;
+        }
+
+        .word-pinyin {
+            font-size: 20px;
+            color: var(--primary-color);
+            font-weight: 500;
+            margin: 5px 0 10px 0;
         }
 
         .word-meaning {
             font-size: 16px;
-            color: #666;
-            margin: 5px 0 15px 0;
-            font-style: italic;
+            color: #7f8c8d;
+            margin: 0 0 20px 0;
         }
 
         .nav-buttons {
             display: flex;
             justify-content: space-between;
-            margin-top: 10px;
+            margin-top: 15px;
         }
 
         button {
             background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 12px 24px;
-            font-size: 16px;
+            padding: 10px 20px;
+            font-size: 15px;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             font-weight: 600;
         }
 
         button:hover {
-            background-color: var(--secondary-color);
-            transform: translateY(-2px);
+            opacity: 0.9;
+            transform: translateY(-1px);
         }
 
         button:disabled {
-            background-color: #cccccc;
+            background-color: #bdc3c7;
             cursor: not-allowed;
             transform: none;
         }
 
-        .btn-audio {
-            background-color: #0288d1;
-        }
-        .btn-audio:hover { background-color: #03a9f4; }
+        .btn-audio { background-color: #2980b9; margin-bottom: 10px; }
+        .btn-delete { background-color: #7f8c8d; padding: 6px 12px; font-size: 12px; margin-top: 10px;}
+        .btn-delete:hover { background-color: #c0392b; }
 
         .btn-mic {
-            background-color: #d32f2f;
+            background-color: var(--primary-color);
             width: 100%;
             margin: 15px 0;
             padding: 15px;
             font-size: 18px;
             border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(222, 41, 16, 0.2);
         }
-        .btn-mic:hover { background-color: #f44336; }
+        
         .btn-mic.recording {
             animation: pulse 1.5s infinite;
-            background-color: #ff9800;
+            background-color: #f39c12;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.2);
         }
 
         @keyframes pulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.03); }
+            50% { transform: scale(1.02); }
             100% { transform: scale(1); }
         }
 
         .result-box {
             margin-top: 25px;
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 12px;
             display: none;
         }
 
-        .score {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 5px;
+        .score { font-size: 26px; font-weight: bold; margin-bottom: 5px; }
+        .transcript { font-size: 16px; }
+
+        .success { background-color: #e8f8f5; color: #117a65; border: 1px solid #a3e4d7; }
+        .warning { background-color: #fef9e7; color: #b57914; border: 1px solid #f9e79f; }
+        .danger { background-color: #f9ebea; color: #922b21; border: 1px solid #f2d4d7; }
+
+        /* Form thêm từ mới */
+        .admin-box {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #e0e0e0;
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+            text-align: left;
         }
 
-        .transcript {
-            font-size: 16px;
-            color: #555;
-        }
-
-        .success { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
-        .warning { background-color: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
-        .danger { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+        .admin-box h3 { margin-top: 0; color: #34495e; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px;}
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; color: #7f8c8d; margin-bottom: 4px; }
+        .form-group input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-add { width: 100%; background-color: #27ae60; margin-top: 5px; }
+        .word-count { font-size: 12px; color: #7f8c8d; margin-top: 5px; }
     </style>
 </head>
 <body>
-<h1> Nguyễn Phương Quỳnh </h1>
 
 <div class="container">
-    <h1>Phát Âm Tiếng Anh Môi Trường</h1>
-    <p class="subtitle">Chuẩn Anh - Mỹ (US English)</p>
+    <h1>Học Phát Âm Tiếng Trung</h1>
+    <p class="subtitle">Giọng Phổ Thông (Giản Thể) & Quản Lý Từ Vựng</p>
 
     <div class="vocab-box">
-        <p class="word-target" id="wordTarget">Tree</p>
-        <p class="word-meaning" id="wordMeaning">Cây cối</p>
+        <p class="word-target" id="wordTarget">你好</p>
+        <p class="word-pinyin" id="wordPinyin">nǐ hǎo</p>
+        <p class="word-meaning" id="wordMeaning">Xin chào</p>
         
-        <button class="btn-audio" onclick="playStandardAudio()">🔊 Nghe mẫu</button>
+        <button class="btn-audio" onclick="playStandardAudio()">🔊 Nghe phát âm mẫu</button>
         
         <div class="nav-buttons">
-            <button id="btnPrev" onclick="changeWord(-1)">◀ Trước</button>
-            <button id="btnNext" onclick="changeWord(1)">Sau ▶</button>
+            <button id="btnPrev" onclick="changeWord(-1)">◀ Câu trước</button>
+            <div class="word-count" id="wordCount">1 / 1</div>
+            <button id="btnNext" onclick="changeWord(1)">Câu sau ▶</button>
         </div>
+        
+        <button class="btn-delete" id="btnDelete" onclick="deleteCurrentWord()">🗑️ Xóa câu này khỏi danh sách</button>
     </div>
 
     <button id="btnMic" class="btn-mic" onclick="toggleRecognition()">🎤 Nhấn để đọc</button>
 
     <div id="resultBox" class="result-box">
         <div class="score" id="scoreText">0%</div>
-        <div class="transcript" id="transcriptText">Bạn đọc: ...</div>
+        <div class="transcript" id="transcriptText">Hệ thống nghe được: ...</div>
     </div>
 </div>
 
+<div class="admin-box">
+    <h3>➕ Thêm câu/từ vựng mới vào ứng dụng</h3>
+    <div class="form-group">
+        <label for="inputWord">Chữ Hán (Giản thể):</label>
+        <input type="text" id="inputWord" placeholder="Ví dụ: 早上好">
+    </div>
+    <div class="form-group">
+        <label for="inputPinyin">Phiên âm (Pinyin):</label>
+        <input type="text" id="inputPinyin" placeholder="Ví dụ: zǎoshang hǎo">
+    </div>
+    <div class="form-group">
+        <label for="inputMeaning">Nghĩa tiếng Việt:</label>
+        <input type="text" id="inputMeaning" placeholder="Ví dụ: Chào buổi sáng">
+    </div>
+    <button class="btn-add" onclick="addNewWord()">Thêm vào danh sách</button>
+</div>
+
 <script>
-    // Danh sách từ vựng tiếng Anh đơn giản về môi trường
-    const environmentVocab = [
-        { word: "Tree", meaning: "Cây cối" },
-        { word: "Water", meaning: "Nước" },
-        { word: "Plant", meaning: "Thực vật / Trồng cây" },
-        { word: "Earth", meaning: "Trái đất" },
-        { word: "Nature", meaning: "Tự nhiên" },
-        { word: "Clean", meaning: "Sạch sẽ" },
-        { word: "Green", meaning: "Xanh lá / Xanh sạch" },
-        { word: "Air", meaning: "Không khí" },
-        { word: "Recycle", meaning: "Tái chế" },
-        { word: "Plastic", meaning: "Nhựa" }
+    // Danh sách câu mặc định ban đầu
+    const defaultVocab = [
+        { word: "你好", pinyin: "nǐ hǎo", meaning: "Xin chào" },
+        { word: "谢谢", pinyin: "xièxie", meaning: "Cảm ơn" },
+        { word: "再见", pinyin: "zàijiàn", meaning: "Tạm biệt" },
+        { word: "不客气", pinyin: "bú kèqi", meaning: "Không có gì/Đừng khách khí" },
+        { word: "对不起", pinyin: "duìbuqǐ", meaning: "Xin lỗi" },
+        { word: "没关系", pinyin: "méi guānxi", meaning: "Không sao đâu" },
+        { word: "你想吃什么", pinyin: "nǐ xiǎng chī shénme", meaning: "Bạn muốn ăn gì?" },
+        { word: "祝你 birthday 快乐", pinyin: "zhù nǐ shēngrì kuàilè", meaning: "Chúc bạn sinh nhật vui vẻ" }
     ];
 
+    // Khởi tạo danh sách từ LocalStorage (để lưu lại dữ liệu ngay cả khi F5 làm mới trang)
+    let chineseVocab = JSON.parse(localStorage.getItem('chinese_vocab_app')) || defaultVocab;
     let currentIndex = 0;
     let recognition;
     let isRecording = false;
 
-    // Khởi tạo hiển thị từ đầu tiên
+    // Cập nhật giao diện lần đầu
     updateWordDisplay();
 
-    // Cấu hình Web Speech API (Nhận diện giọng nói của Google tích hợp trong Chrome)
+    // Thiết lập cấu hình Web Speech API của Google
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         recognition = new SpeechRecognition();
         
-        // Cấu hình chuẩn Anh - Mỹ (en-US)
-        recognition.lang = 'en-US'; 
+        recognition.lang = 'zh-CN'; // Chuẩn tiếng Trung Đại Lục
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
 
-        // Khi bắt đầu nhận diện
         recognition.onstart = () => {
             isRecording = true;
             const btnMic = document.getElementById('btnMic');
-            btnMic.textContent = "🛑 Đang lắng nghe... Nói đi bạn!";
+            btnMic.textContent = "🛑 Đang lắng nghe... Hãy đọc to lên nhé!";
             btnMic.classList.add('recording');
             document.getElementById('resultBox').style.display = 'none';
         };
 
-        // Khi nhận diện xong và trả về kết quả
         recognition.onresult = (event) => {
             const resultText = event.results[0][0].transcript;
-            const confidence = event.results[0][0].confidence; // Độ tự tin của Google (0 đến 1)
-            
+            const confidence = event.results[0][0].confidence; 
             evaluatePronunciation(resultText, confidence);
         };
 
-        // Khi kết thúc (do người dùng dừng hoặc tự động dừng sau khi nói xong)
         recognition.onend = () => {
             isRecording = false;
             const btnMic = document.getElementById('btnMic');
@@ -231,44 +266,63 @@
             btnMic.classList.remove('recording');
         };
 
-        // Xử lý lỗi
         recognition.onerror = (event) => {
             console.error(event.error);
-            alert("Đã xảy ra lỗi nhận diện giọng nói. Hãy chắc chắn bạn đã cho phép bật Micro.");
+            alert("Lỗi Micro hoặc nhận diện. Hãy chắc chắn bạn đã cấp quyền sử dụng Micro.");
         };
     } else {
-        alert("Trình duyệt của bạn không hỗ trợ Web Speech API. Vui lòng sử dụng Google Chrome.");
+        alert("Trình duyệt không hỗ trợ API nhận diện giọng nói. Hãy mở trang web bằng Google Chrome.");
     }
 
-    // Hàm cập nhật từ vựng lên giao diện
+    // Cập nhật nội dung hiển thị từ vựng hiện tại
     function updateWordDisplay() {
-        document.getElementById('wordTarget').textContent = environmentVocab[currentIndex].word;
-        document.getElementById('wordMeaning').textContent = environmentVocab[currentIndex].meaning;
-        document.getElementById('resultBox').style.display = 'none';
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'none';
+
+        if (chineseVocab.length === 0) {
+            document.getElementById('wordTarget').textContent = "Trống";
+            document.getElementById('wordPinyin').textContent = "-";
+            document.getElementById('wordMeaning').textContent = "Vui lòng thêm từ mới ở bên dưới.";
+            document.getElementById('wordCount').textContent = "0 / 0";
+            document.getElementById('btnPrev').disabled = true;
+            document.getElementById('btnNext').disabled = true;
+            document.getElementById('btnDelete').style.display = "none";
+            return;
+        }
+
+        document.getElementById('btnDelete').style.display = "inline-block";
+        document.getElementById('wordTarget').textContent = chineseVocab[currentIndex].word;
+        document.getElementById('wordPinyin').textContent = chineseVocab[currentIndex].pinyin;
+        document.getElementById('wordMeaning').textContent = chineseVocab[currentIndex].meaning;
+        document.getElementById('wordCount').textContent = `${currentIndex + 1} / ${chineseVocab.length}`;
         
-        // Cập nhật trạng thái nút bấm
         document.getElementById('btnPrev').disabled = currentIndex === 0;
-        document.getElementById('btnNext').disabled = currentIndex === environmentVocab.length - 1;
+        document.getElementById('btnNext').disabled = currentIndex === chineseVocab.length - 1;
     }
 
-    // Chuyển đổi qua lại giữa các từ
+    // Điều hướng câu trước/sau
     function changeWord(direction) {
         currentIndex += direction;
-        if (currentIndex >= 0 && currentIndex < environmentVocab.length) {
+        if (currentIndex >= 0 && currentIndex < chineseVocab.length) {
             updateWordDisplay();
         }
     }
 
-    // Hàm phát âm mẫu (Sử dụng Text-to-Speech chuẩn en-US của trình duyệt)
+    // Phát âm mẫu bằng Text-to-Speech
     function playStandardAudio() {
-        const targetWord = environmentVocab[currentIndex].word;
+        if (chineseVocab.length === 0) return;
+        const targetWord = chineseVocab[currentIndex].word;
         const utterance = new SpeechSynthesisUtterance(targetWord);
-        utterance.lang = 'en-US'; // Giọng Mỹ
+        utterance.lang = 'zh-CN'; 
         window.speechSynthesis.speak(utterance);
     }
 
-    // Bật/Tắt trạng thái ghi âm
+    // Kích hoạt micro ghi âm
     function toggleRecognition() {
+        if (chineseVocab.length === 0) {
+            alert("Danh sách đang trống, hãy thêm từ vựng trước khi thực hành!");
+            return;
+        }
         if (isRecording) {
             recognition.stop();
         } else {
@@ -276,10 +330,11 @@
         }
     }
 
-    // Thuật toán chấm điểm phát âm đơn giản dựa trên chuỗi văn bản nhận diện được
+    // Chấm điểm phát âm
     function evaluatePronunciation(spokenText, googleConfidence) {
-        const targetWord = environmentVocab[currentIndex].word.toLowerCase().trim();
-        const processedSpoken = spokenText.toLowerCase().trim();
+        // Loại bỏ dấu câu tiếng Trung để so sánh chuỗi chính xác
+        const targetWord = chineseVocab[currentIndex].word.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()？。，！]/g,"").trim();
+        const processedSpoken = spokenText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()？。，！]/g,"").trim();
 
         const resultBox = document.getElementById('resultBox');
         const scoreText = document.getElementById('scoreText');
@@ -288,25 +343,68 @@
         transcriptText.textContent = `Bạn đã đọc: "${spokenText}"`;
         resultBox.style.display = 'block';
 
-        // 1. Nếu khớp hoàn toàn từ mục tiêu
         if (processedSpoken === targetWord) {
-            // Tính điểm dựa trên độ tự tin của Google (Ví dụ: 0.95 -> 95 điểm)
             let finalScore = Math.round(googleConfidence * 100);
-            if (finalScore < 80) finalScore = 85; // Bù điểm tối thiểu nếu nhận diện đúng từ
-
-            scoreText.textContent = `Tuyệt vời! ${finalScore}%`;
+            if (finalScore < 85) finalScore = 92; // Điểm sàn khích lệ khi nhận diện đúng mặt chữ
+            scoreText.textContent = `太棒了 (Tuyệt vời)! ${finalScore}%`;
             resultBox.className = "result-box success";
-        } 
-        // 2. Nếu từ đọc có chứa từ mục tiêu (Ví dụ mục tiêu là "Air", học sinh đọc "The air")
-        else if (processedSpoken.includes(targetWord)) {
-            scoreText.textContent = `Khá tốt! 75%`;
+        } else if (processedSpoken.includes(targetWord) || targetWord.includes(processedSpoken)) {
+            scoreText.textContent = `很好 (Rất tốt)! 75%`;
             resultBox.className = "result-box warning";
-        } 
-        // 3. Nếu sai hoàn toàn hoặc Google nhận diện ra từ khác
-        else {
-            scoreText.textContent = `Chưa chính xác! 30%`;
+        } else {
+            scoreText.textContent = `不对 (Chưa chính xác)! 35%`;
             resultBox.className = "result-box danger";
         }
+    }
+
+    // HÀM CHỨC NĂNG: THÊM TỪ MỚI
+    function addNewWord() {
+        const word = document.getElementById('inputWord').value.trim();
+        const pinyin = document.getElementById('inputPinyin').value.trim();
+        const meaning = document.getElementById('inputMeaning').value.trim();
+
+        if (!word || !pinyin || !meaning) {
+            alert("Vui lòng điền đầy đủ cả 3 thông tin: Chữ Hán, Pinyin và Ý nghĩa!");
+            return;
+        }
+
+        // Thêm vào mảng dữ liệu
+        chineseVocab.push({ word, pinyin, meaning });
+        
+        // Lưu vào bộ nhớ trình duyệt LocalStorage
+        saveDataToStorage();
+
+        // Chuyển ngay đến từ vừa thêm
+        currentIndex = chineseVocab.length - 1;
+        updateWordDisplay();
+
+        // Xóa sạch form nhập liệu cũ
+        document.getElementById('inputWord').value = "";
+        document.getElementById('inputPinyin').value = "";
+        document.getElementById('inputMeaning').value = "";
+        
+        alert("Đã thêm thành công câu mới vào danh sách bài học!");
+    }
+
+    // HÀM CHỨC NĂNG: XÓA TỪ HIỆN TẠI
+    function deleteCurrentWord() {
+        if (chineseVocab.length === 0) return;
+        
+        if (confirm(`Bạn có chắc chắn muốn xóa câu "${chineseVocab[currentIndex].word}" khỏi ứng dụng không?`)) {
+            chineseVocab.splice(currentIndex, 1);
+            saveDataToStorage();
+            
+            // Điều chỉnh vị trí con trỏ hiển thị sau khi xóa
+            if (currentIndex >= chineseVocab.length && currentIndex > 0) {
+                currentIndex--;
+            }
+            updateWordDisplay();
+        }
+    }
+
+    // Đồng bộ lưu trữ dữ liệu vào trình duyệt
+    function saveDataToStorage() {
+        localStorage.setItem('chinese_vocab_app', JSON.stringify(chineseVocab));
     }
 </script>
 
