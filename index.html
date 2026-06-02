@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm Điểm Phát Âm Tiếng Anh - Chủ Đề Môi Trường</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --bg-color: #f1f8e9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        p.subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .vocab-box {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .word-target {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .word-meaning {
+            font-size: 16px;
+            color: #666;
+            margin: 5px 0 15px 0;
+            font-style: italic;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-audio {
+            background-color: #0288d1;
+        }
+        .btn-audio:hover { background-color: #03a9f4; }
+
+        .btn-mic {
+            background-color: #d32f2f;
+            width: 100%;
+            margin: 15px 0;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 50px;
+        }
+        .btn-mic:hover { background-color: #f44336; }
+        .btn-mic.recording {
+            animation: pulse 1.5s infinite;
+            background-color: #ff9800;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .transcript {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .success { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .warning { background-color: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+        .danger { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+    </style>
+</head>
+<body>
+<h1> Nguyễn Phương Quỳnh </h1>
+
+<div class="container">
+    <h1>Phát Âm Tiếng Anh Môi Trường</h1>
+    <p class="subtitle">Chuẩn Anh - Mỹ (US English)</p>
+
+    <div class="vocab-box">
+        <p class="word-target" id="wordTarget">Tree</p>
+        <p class="word-meaning" id="wordMeaning">Cây cối</p>
+        
+        <button class="btn-audio" onclick="playStandardAudio()">🔊 Nghe mẫu</button>
+        
+        <div class="nav-buttons">
+            <button id="btnPrev" onclick="changeWord(-1)">◀ Trước</button>
+            <button id="btnNext" onclick="changeWord(1)">Sau ▶</button>
+        </div>
+    </div>
+
+    <button id="btnMic" class="btn-mic" onclick="toggleRecognition()">🎤 Nhấn để đọc</button>
+
+    <div id="resultBox" class="result-box">
+        <div class="score" id="scoreText">0%</div>
+        <div class="transcript" id="transcriptText">Bạn đọc: ...</div>
+    </div>
+</div>
+
+<script>
+    // Danh sách từ vựng tiếng Anh đơn giản về môi trường
+    const environmentVocab = [
+        { word: "Tree", meaning: "Cây cối" },
+        { word: "Water", meaning: "Nước" },
+        { word: "Plant", meaning: "Thực vật / Trồng cây" },
+        { word: "Earth", meaning: "Trái đất" },
+        { word: "Nature", meaning: "Tự nhiên" },
+        { word: "Clean", meaning: "Sạch sẽ" },
+        { word: "Green", meaning: "Xanh lá / Xanh sạch" },
+        { word: "Air", meaning: "Không khí" },
+        { word: "Recycle", meaning: "Tái chế" },
+        { word: "Plastic", meaning: "Nhựa" }
+    ];
+
+    let currentIndex = 0;
+    let recognition;
+    let isRecording = false;
+
+    // Khởi tạo hiển thị từ đầu tiên
+    updateWordDisplay();
+
+    // Cấu hình Web Speech API (Nhận diện giọng nói của Google tích hợp trong Chrome)
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        
+        // Cấu hình chuẩn Anh - Mỹ (en-US)
+        recognition.lang = 'en-US'; 
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        // Khi bắt đầu nhận diện
+        recognition.onstart = () => {
+            isRecording = true;
+            const btnMic = document.getElementById('btnMic');
+            btnMic.textContent = "🛑 Đang lắng nghe... Nói đi bạn!";
+            btnMic.classList.add('recording');
+            document.getElementById('resultBox').style.display = 'none';
+        };
+
+        // Khi nhận diện xong và trả về kết quả
+        recognition.onresult = (event) => {
+            const resultText = event.results[0][0].transcript;
+            const confidence = event.results[0][0].confidence; // Độ tự tin của Google (0 đến 1)
+            
+            evaluatePronunciation(resultText, confidence);
+        };
+
+        // Khi kết thúc (do người dùng dừng hoặc tự động dừng sau khi nói xong)
+        recognition.onend = () => {
+            isRecording = false;
+            const btnMic = document.getElementById('btnMic');
+            btnMic.textContent = "🎤 Nhấn để đọc";
+            btnMic.classList.remove('recording');
+        };
+
+        // Xử lý lỗi
+        recognition.onerror = (event) => {
+            console.error(event.error);
+            alert("Đã xảy ra lỗi nhận diện giọng nói. Hãy chắc chắn bạn đã cho phép bật Micro.");
+        };
+    } else {
+        alert("Trình duyệt của bạn không hỗ trợ Web Speech API. Vui lòng sử dụng Google Chrome.");
+    }
+
+    // Hàm cập nhật từ vựng lên giao diện
+    function updateWordDisplay() {
+        document.getElementById('wordTarget').textContent = environmentVocab[currentIndex].word;
+        document.getElementById('wordMeaning').textContent = environmentVocab[currentIndex].meaning;
+        document.getElementById('resultBox').style.display = 'none';
+        
+        // Cập nhật trạng thái nút bấm
+        document.getElementById('btnPrev').disabled = currentIndex === 0;
+        document.getElementById('btnNext').disabled = currentIndex === environmentVocab.length - 1;
+    }
+
+    // Chuyển đổi qua lại giữa các từ
+    function changeWord(direction) {
+        currentIndex += direction;
+        if (currentIndex >= 0 && currentIndex < environmentVocab.length) {
+            updateWordDisplay();
+        }
+    }
+
+    // Hàm phát âm mẫu (Sử dụng Text-to-Speech chuẩn en-US của trình duyệt)
+    function playStandardAudio() {
+        const targetWord = environmentVocab[currentIndex].word;
+        const utterance = new SpeechSynthesisUtterance(targetWord);
+        utterance.lang = 'en-US'; // Giọng Mỹ
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Bật/Tắt trạng thái ghi âm
+    function toggleRecognition() {
+        if (isRecording) {
+            recognition.stop();
+        } else {
+            recognition.start();
+        }
+    }
+
+    // Thuật toán chấm điểm phát âm đơn giản dựa trên chuỗi văn bản nhận diện được
+    function evaluatePronunciation(spokenText, googleConfidence) {
+        const targetWord = environmentVocab[currentIndex].word.toLowerCase().trim();
+        const processedSpoken = spokenText.toLowerCase().trim();
+
+        const resultBox = document.getElementById('resultBox');
+        const scoreText = document.getElementById('scoreText');
+        const transcriptText = document.getElementById('transcriptText');
+
+        transcriptText.textContent = `Bạn đã đọc: "${spokenText}"`;
+        resultBox.style.display = 'block';
+
+        // 1. Nếu khớp hoàn toàn từ mục tiêu
+        if (processedSpoken === targetWord) {
+            // Tính điểm dựa trên độ tự tin của Google (Ví dụ: 0.95 -> 95 điểm)
+            let finalScore = Math.round(googleConfidence * 100);
+            if (finalScore < 80) finalScore = 85; // Bù điểm tối thiểu nếu nhận diện đúng từ
+
+            scoreText.textContent = `Tuyệt vời! ${finalScore}%`;
+            resultBox.className = "result-box success";
+        } 
+        // 2. Nếu từ đọc có chứa từ mục tiêu (Ví dụ mục tiêu là "Air", học sinh đọc "The air")
+        else if (processedSpoken.includes(targetWord)) {
+            scoreText.textContent = `Khá tốt! 75%`;
+            resultBox.className = "result-box warning";
+        } 
+        // 3. Nếu sai hoàn toàn hoặc Google nhận diện ra từ khác
+        else {
+            scoreText.textContent = `Chưa chính xác! 30%`;
+            resultBox.className = "result-box danger";
+        }
+    }
+</script>
+
+</body>
+</html>
